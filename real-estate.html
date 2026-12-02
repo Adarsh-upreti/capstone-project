@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeNest – Find Your Next Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1f4e46;
+    --primary-light: #2d6b60;
+    --accent: #e0a458;
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #6b6b70;
+    --border: #e4e0da;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(0,0,0,.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  img { display: block; max-width: 100%; }
+  button { font-family: inherit; cursor: pointer; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Header ---------- */
+  header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--primary); font-weight: 700; text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; font-size: .95rem; }
+  .nav-links a:hover { color: var(--primary); }
+  .btn { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: .9rem; }
+  .btn:hover { background: var(--primary-light); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+  .menu-toggle { display: none; background: none; border: none; font-size: 1.6rem; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: linear-gradient(rgba(20,40,36,.55), rgba(20,40,36,.55)),
+      url('https://picsum.photos/seed/heroestate/1600/700') center/cover;
+    color: #fff; padding: 90px 0 110px; text-align: center;
+  }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 12px; }
+  .hero p { font-size: 1.1rem; opacity: .9; margin-bottom: 30px; }
+  .hero-search { display: flex; max-width: 620px; margin: 0 auto; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .hero-search input { flex: 1; border: none; padding: 16px 18px; font-size: 1rem; outline: none; }
+  .hero-search .btn { border-radius: 0; padding: 0 28px; }
+
+  /* ---------- Layout ---------- */
+  .main { display: grid; grid-template-columns: 280px 1fr; gap: 28px; margin-top: -50px; position: relative; padding-bottom: 60px; }
+
+  /* ---------- Filters ---------- */
+  .filters { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; align-self: start; position: sticky; top: 88px; }
+  .filters h3 { font-size: 1.1rem; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .filters h3 button { background: none; border: none; color: var(--primary); font-size: .85rem; font-weight: 600; }
+  .filter-group { margin-bottom: 20px; }
+  .filter-group label.title { display: block; font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
+  .filter-group select, .filter-group input[type=number] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: .9rem; background: #fff; font-family: inherit;
+  }
+  .price-row { display: flex; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 20px; font-size: .85rem; }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .checkbox { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin-bottom: 6px; }
+  .checkbox input { accent-color: var(--primary); width: 16px; height: 16px; }
+  .close-filters { display: none; }
+
+  /* ---------- Results ---------- */
+  .results-bar { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 12px; flex-wrap: wrap; }
+  .results-bar select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
+  .filter-toggle { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+  .card-img { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .card:hover .card-img img { transform: scale(1.05); }
+  .badge { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
+  .badge.rent { background: var(--primary); }
+  .fav { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.92); font-size: 1.1rem; }
+  .fav.active { color: #e0465a; }
+  .photo-count { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: .75rem; padding: 3px 8px; border-radius: 6px; }
+  .card-body { padding: 16px 18px 18px; }
+  .price { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+  .price small { font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .card-title { font-weight: 600; margin: 4px 0 2px; }
+  .location { color: var(--muted); font-size: .88rem; }
+  .specs { display: flex; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+  .specs b { color: var(--text); }
+  .card-agent { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .82rem; color: var(--muted); }
+  .card-agent img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); grid-column: 1/-1; }
+
+  /* ---------- Agents Section ---------- */
+  .section { padding: 70px 0; background: #fff; }
+  .section-title { text-align: center; margin-bottom: 40px; }
+  .section-title h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--primary); }
+  .section-title p { color: var(--muted); }
+  .agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+  .agent-card { background: var(--bg); border-radius: var(--radius); padding: 28px 20px; text-align: center; }
+  .agent-card img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin: 0 auto 14px; border: 3px solid #fff; box-shadow: var(--shadow); }
+  .agent-card h4 { font-size: 1.05rem; }
+  .agent-card .role { color: var(--muted); font-size: .85rem; margin-bottom: 10px; }
+  .rating { color: var(--accent); font-size: .9rem; margin-bottom: 12px; }
+  .agent-stats { display: flex; justify-content: center; gap: 20px; font-size: .82rem; color: var(--muted); margin-bottom: 16px; }
+  .agent-stats b { display: block; color: var(--text); font-size: 1.05rem; }
+
+  /* ---------- Modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-start; justify-content: center; z-index: 100; overflow-y: auto; padding: 30px 16px; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: var(--radius); max-width: 1000px; width: 100%; overflow: hidden; position: relative; animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-close { position: absolute; top: 14px; right: 14px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,.95); font-size: 1.4rem; }
+  .gallery-main { position: relative; aspect-ratio: 16/9; background: #111; }
+  .gallery-main img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  .gal-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.9); font-size: 1.3rem; }
+  .gal-nav.prev { left: 14px; } .gal-nav.next { right: 14px; }
+  .gal-counter { position: absolute; bottom: 14px; left: 14px; background: rgba(0,0,0,.6); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: .85rem; }
+  .thumbs { display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #f1efeb; }
+  .thumbs img { width: 90px; height: 64px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: .55; border: 2px solid transparent; flex-shrink: 0; }
+  .thumbs img.active { opacity: 1; border-color: var(--primary); }
+  .modal-content { display: grid; grid-template-columns: 1fr 300px; gap: 30px; padding: 28px; }
+  .modal-content h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; }
+  .detail-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+  .detail-specs div { background: var(--bg); padding: 12px; border-radius: 10px; text-align: center; font-size: .82rem; color: var(--muted); }
+  .detail-specs b { display: block; font-size: 1.1rem; color: var(--text); }
+  .modal-content h4 { margin: 18px 0 8px; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; list-style: none; font-size: .9rem; }
+  .features li::before { content: '✓ '; color: var(--primary); font-weight: 700; }
+  .agent-panel { background: var(--bg); border-radius: var(--radius); padding: 22px; align-self: start; }
+  .agent-panel .head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .agent-panel .head img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+  .agent-panel .contact { font-size: .88rem; color: var(--muted); margin-bottom: 14px; }
+  .agent-panel form { display: flex; flex-direction: column; gap: 8px; }
+  .agent-panel input, .agent-panel textarea { padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: .9rem; }
+  .agent-panel textarea { resize: vertical; min-height: 80px; }
+  .success { background: #e3f1ec; color: var(--primary); padding: 10px; border-radius: 8px; font-size: .88rem; display: none; }
+
+  /* Lightbox */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 8px; }
+  .lightbox .gal-nav { background: rgba(255,255,255,.2); color: #fff; }
+  .lightbox .modal-close { background: rgba(255,255,255,.2); color: #fff; }
+
+  footer { background: var(--primary); color: #cfe0dc; padding: 40px 0; text-align: center; font-size: .9rem; }
+  footer .logo { color: #fff; display: inline-block; margin-bottom: 8px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; margin-top: -40px; }
+    .filters { position: fixed; inset: 0; z-index: 90; border-radius: 0; overflow-y: auto; display: none; top: 0; }
+    .filters.open { display: block; }
+    .close-filters { display: block; width: 100%; margin-top: 10px; }
+    .filter-toggle { display: inline-block; }
+    .modal-content { grid-template-columns: 1fr; }
+    .detail-specs { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .nav-links { display: none; position: absolute; top: 68px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 20px; gap: 16px; border-bottom: 1px solid var(--border); }
+    .nav-links.open { display: flex; }
+    .menu-toggle { display: block; }
+    .nav .btn { display: none; }
+    .features { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">Home<span>Nest</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#listings">Buy</a></li>
+      <li><a href="#listings">Rent</a></li>
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="btn">List Property</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Find the home that fits your life</h1>
+    <p>Browse verified listings from trusted local agents</p>
+    <div class="hero-search">
+      <input type="text" id="heroSearch" placeholder="Search by city, neighbourhood or property name…">
+      <button class="btn" id="heroBtn">Search</button>
+    </div>
+  </div>
+</section>
+
+<div class="container main" id="listings">
+  <!-- Filters -->
+  <aside class="filters" id="filters">
+    <h3>Filters <button id="resetBtn">Reset</button></h3>
+
+    <div class="filter-group">
+      <label class="title">Listing Type</label>
+      <div class="chips" data-filter="status">
+        <button class="chip active" data-value="all">All</button>
+        <button class="chip" data-value="sale">For Sale</button>
+        <button class="chip" data-value="rent">For Rent</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">City</label>
+      <select id="cityFilter"><option value="all">All cities</option></select>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">Property Type</label>
+      <div id="typeFilter"></div>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">Price (₹)</label>
+      <div class="price-row">
+        <input type="number" id="minPrice" placeholder="Min">
+        <input type="number" id="maxPrice" placeholder="Max">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">Bedrooms</label>
+      <div class="chips" data-filter="beds">
+        <button class="chip active" data-value="0">Any</button>
+        <button class="chip" data-value="1">1+</button>
+        <button class="chip" data-value="2">2+</button>
+        <button class="chip" data-value="3">3+</button>
+        <button class="chip" data-value="4">4+</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">Bathrooms</label>
+      <div class="chips" data-filter="baths">
+        <button class="chip active" data-value="0">Any</button>
+        <button class="chip" data-value="1">1+</button>
+        <button class="chip" data-value="2">2+</button>
+        <button class="chip" data-value="3">3+</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="title">Min Area (sq ft)</label>
+      <input type="number" id="minArea" placeholder="e.g. 1000">
+    </div>
+
+    <div class="filter-group">
+      <label class="checkbox"><input type="checkbox" id="favOnly"> Show saved only</label>
+    </div>
+
+    <button class="btn close-filters" id="applyFilters">Show results</button>
+  </aside>
+
+  <!-- Results -->
+  <section>
+    <div class="results-bar">
+      <div><button class="btn btn-outline filter-toggle" id="filterToggle">☰ Filters</button>
+        <strong id="resultCount">0</strong> properties found</div>
+      <select id="sortBy">
+        <option value="newest">Newest first</option>
+        <option value="priceLow">Price: Low to High</option>
+        <option value="priceHigh">Price: High to Low</option>
+        <option value="area">Largest area</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<!-- Agents -->
+<section class="section" id="agents">
+  <div class="container">
+    <div class="section-title">
+      <h2>Meet Our Agents</h2>
+      <p>Experienced professionals ready to help you buy, sell or rent</p>
+    </div>
+    <div class="agents" id="agentGrid"></div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="container">
+    <a href="#" class="logo">Home<span>Nest</span></a>
+    <p>hello@homenest.example · +91 98765 43210</p>
+    <p style="margin-top:8px;opacity:.7">© 2026 HomeNest. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- Property Modal -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div class="gallery-main">
+      <img id="galImg" src="" alt="">
+      <button class="gal-nav prev" id="galPrev">‹</button>
+      <button class="gal-nav next" id="galNext">›</button>
+      <span class="gal-counter" id="galCounter"></span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Fullscreen Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="modal-close" id="lbClose">×</button>
+  <button class="gal-nav prev" id="lbPrev">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button class="gal-nav next" id="lbNext">›</button>
+</div>
+
+<script>
+/* ================= DATA ================= */
+// Replace with your own data or fetch from an API.
+const agents = [
+  { id: 1, name: "Priya Sharma",  role: "Senior Agent",       phone: "+91 98100 11111", email: "priya@homenest.example",  rating: 4.9, listings: 42, sold: 130, photo: "https://i.pravatar.cc/200?img=47" },
+  { id: 2, name: "Rahul Mehta",   role: "Luxury Specialist",  phone: "+91 98100 22222", email: "rahul@homenest.example",  rating: 4.8, listings: 28, sold: 95,  photo: "https://i.pravatar.cc/200?img=12" },
+  { id: 3, name: "Ananya Iyer",   role: "Rental Expert",      phone: "+91 98100 33333", email: "ananya@homenest.example", rating: 4.7, listings: 55, sold: 210, photo: "https://i.pravatar.cc/200?img=45" },
+  { id: 4, name: "Vikram Singh",  role: "Commercial & Plots", phone: "+91 98100 44444", email: "vikram@homenest.example", rating: 4.6, listings: 19, sold: 64,  photo: "https://i.pravatar.cc/200?img=33" }
+];
+
+const img = (seed, n = 5) => Array.from({ length: n }, (_, i) => `https://picsum.photos/seed/${seed}${i}/1200/800`);
+
+const properties = [
+  { id: 1,  title: "Modern 3BHK Apartment",     type: "Apartment", status: "sale", price: 12500000, city: "Gurugram",  area: "Sector 56",      beds: 3, baths: 3, sqft: 1850, agent: 1, date: "2026-11-28", images: img("apt1"), features: ["Modular kitchen","Covered parking","Gym & pool","24/7 security","Power backup","Balcony"], desc: "Bright, airy apartment in a gated society with clubhouse access, close to Golf Course Extension Road." },
+  { id: 2,  title: "Luxury Villa with Garden",  type: "Villa",     status: "sale", price: 48000000, city: "Gurugram",  area: "DLF Phase 2",    beds: 5, baths: 5, sqft: 5200, agent: 2, date: "2026-11-20", images: img("villa2", 6), features: ["Private garden","Home theatre","Servant quarters","Solar panels","3-car garage","Smart home"], desc: "Independent villa on a quiet lane with landscaped garden and premium finishes throughout." },
+  { id: 3,  title: "Cozy 2BHK Near Metro",      type: "Apartment", status: "rent", price: 32000,    city: "Delhi",     area: "Dwarka",         beds: 2, baths: 2, sqft: 1100, agent: 3, date: "2026-11-30", images: img("rent3", 4), features: ["Semi-furnished","Metro 5 min walk","Lift","Reserved parking"], desc: "Well-kept flat ideal for small families or working professionals, minutes from the Blue Line." },
+  { id: 4,  title: "Studio Apartment",          type: "Studio",    status: "rent", price: 18000,    city: "Noida",     area: "Sector 62",      beds: 1, baths: 1, sqft: 520,  agent: 3, date: "2026-11-25", images: img("studio4", 4), features: ["Fully furnished","Wi-Fi ready","Housekeeping","Near IT parks"], desc: "Compact, fully furnished studio perfect for students and young professionals." },
+  { id: 5,  title: "Penthouse with Sky Deck",   type: "Penthouse", status: "sale", price: 65000000, city: "Mumbai",    area: "Worli",          beds: 4, baths: 5, sqft: 4100, agent: 2, date: "2026-11-15", images: img("pent5", 6), features: ["Sea view","Private terrace","Jacuzzi","Concierge","Valet parking","Italian marble"], desc: "Top-floor penthouse with panoramic Arabian Sea views and a private rooftop deck." },
+  { id: 6,  title: "Independent Builder Floor", type: "House",     status: "sale", price: 21000000, city: "Delhi",     area: "Saket",          beds: 3, baths: 3, sqft: 2200, agent: 1, date: "2026-11-10", images: img("floor6"), features: ["Stilt parking","Lift","Terrace rights","Near malls"], desc: "Newly constructed builder floor in a prime South Delhi location." },
+  { id: 7,  title: "Residential Plot",          type: "Plot",      status: "sale", price: 9500000,  city: "Sohna",     area: "Sohna Road",     beds: 0, baths: 0, sqft: 2700, agent: 4, date: "2026-11-05", images: img("plot7", 3), features: ["Gated township","Clear title","Wide roads","Park facing"], desc: "Ready-to-build plot in an approved township with all utilities in place." },
+  { id: 8,  title: "Family Home with Lawn",     type: "House",     status: "rent", price: 85000,    city: "Bengaluru", area: "Whitefield",     beds: 4, baths: 4, sqft: 3000, agent: 3, date: "2026-11-27", images: img("house8"), features: ["Private lawn","Pet friendly","Modular kitchen","Covered parking"], desc: "Spacious independent house in a peaceful layout, close to international schools." },
+  { id: 9,  title: "High-rise 2BHK",            type: "Apartment", status: "sale", price: 8900000,  city: "Noida",     area: "Sector 150",     beds: 2, baths: 2, sqft: 1250, agent: 1, date: "2026-11-22", images: img("hr9"), features: ["Sports city","Clubhouse","Kids play area","Green views"], desc: "Contemporary apartment in one of Noida's greenest sectors with excellent amenities." },
+  { id: 10, title: "Office Space – Grade A",    type: "Commercial",status: "rent", price: 240000,   city: "Gurugram",  area: "Cyber City",     beds: 0, baths: 2, sqft: 3500, agent: 4, date: "2026-11-18", images: img("office10", 4), features: ["Plug & play","Cafeteria","Conference rooms","Metro connected"], desc: "Fully fitted office floor in a premium tech park with excellent connectivity." },
+  { id: 11, title: "Sea-facing 3BHK",           type: "Apartment", status: "rent", price: 175000,   city: "Mumbai",    area: "Bandra West",    beds: 3, baths: 3, sqft: 1700, agent: 2, date: "2026-11-29", images: img("sea11"), features: ["Sea view","Fully furnished","Gym","Doorman"], desc: "Elegant apartment overlooking the sea, steps from Bandstand promenade." },
+  { id: 12, title: "Lakeview Villa",            type: "Villa",     status: "sale", price: 34000000, city: "Bengaluru", area: "Sarjapur Road",  beds: 4, baths: 4, sqft: 3800, agent: 2, date: "2026-11-12", images: img("lake12", 6), features: ["Lake view","Private pool","Clubhouse","EV charging"], desc: "Premium villa in a gated community with lake views and resort-style amenities." }
+];
+
+/* ================= STATE ================= */
+const state = { status: "all", city: "all", types: [], minPrice: null, maxPrice: null, beds: 0, baths: 0, minArea: null, search: "", sort: "newest", favOnly: false };
+let favourites = new Set();
+try { favourites = new Set(JSON.parse(localStorage.getItem("hn_favs") || "[]")); } catch (e) {}
+const saveFavs = () => { try { localStorage.setItem("hn_favs", JSON.stringify([...favourites])); } catch (e) {} };
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const getAgent = id => agents.find(a => a.id === id);
+function formatPrice(p, status) {
+  let s;
+  if (p >= 10000000) s = "₹" + (p / 10000000).toFixed(2).replace(/\.?0+$/, "") + " Cr";
+  else if (p >= 100000) s = "₹" + (p / 100000).toFixed(2).replace(/\.?0+$/, "") + " L";
+  else s = "₹" + p.toLocaleString("en-IN");
+  return status === "rent" ? `${s} <small>/month</small>` : s;
+}
+
+/* ================= FILTER SETUP ================= */
+[...new Set(properties.map(p => p.city))].sort().forEach(c => $("cityFilter").insertAdjacentHTML("beforeend", `<option value="${c}">${c}</option>`));
+[...new Set(properties.map(p => p.type))].sort().forEach(t =>
+  $("typeFilter").insertAdjacentHTML("beforeend", `<label class="checkbox"><input type="checkbox" value="${t}"> ${t}</label>`)
+);
+
+document.querySelectorAll(".chips").forEach(group => {
+  group.addEventListener("click", e => {
+    const btn = e.target.closest(".chip"); if (!btn) return;
+    group.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    const key = group.dataset.filter;
+    state[key] = key === "status" ? btn.dataset.value : Number(btn.dataset.value);
+    render();
+  });
+});
+$("cityFilter").onchange = e => { state.city = e.target.value; render(); };
+$("typeFilter").onchange = () => { state.types = [...$("typeFilter").querySelectorAll("input:checked")].map(i => i.value); render(); };
+$("minPrice").oninput = e => { state.minPrice = e.target.value ? +e.target.value : null; render(); };
+$("maxPrice").oninput = e => { state.maxPrice = e.target.value ? +e.target.value : null; render(); };
+$("minArea").oninput  = e => { state.minArea  = e.target.value ? +e.target.value : null; render(); };
+$("favOnly").onchange = e => { state.favOnly = e.target.checked; render(); };
+$("sortBy").onchange  = e => { state.sort = e.target.value; render(); };
+$("heroSearch").oninput = e => { state.search = e.target.value.toLowerCase(); render(); };
+$("heroBtn").onclick = () => $("listings").scrollIntoView({ behavior: "smooth" });
+$("heroSearch").onkeydown = e => { if (e.key === "Enter") $("heroBtn").click(); };
+
+$("resetBtn").onclick = () => {
+  Object.assign(state, { status: "all", city: "all", types: [], minPrice: null, maxPrice: null, beds: 0, baths: 0, minArea: null, search: "", favOnly: false, agent: null });
+  document.querySelectorAll(".chips").forEach(g => g.querySelectorAll(".chip").forEach((c, i) => c.classList.toggle("active", i === 0)));
+  ["minPrice", "maxPrice", "minArea", "heroSearch"].forEach(id => $(id).value = "");
+  $("cityFilter").value = "all"; $("favOnly").checked = false;
+  $("typeFilter").querySelectorAll("input").forEach(i => i.checked = false);
+  render();
+};
+
+// Mobile filter drawer & menu
+$("filterToggle").onclick = () => $("filters").classList.add("open");
+$("applyFilters").onclick = () => $("filters").classList.remove("open");
+$("menuToggle").onclick   = () => $("navLinks").classList.toggle("open");
+
+/* ================= RENDER GRID ================= */
+function getFiltered() {
+  let list = properties.filter(p =>
+    (state.status === "all" || p.status === state.status) &&
+    (state.city === "all" || p.city === state.city) &&
+    (!state.types.length || state.types.includes(p.type)) &&
+    (state.minPrice == null || p.price >= state.minPrice) &&
+    (state.maxPrice == null || p.price <= state.maxPrice) &&
+    p.beds >= state.beds && p.baths >= state.baths &&
+    (state.minArea == null || p.sqft >= state.minArea) &&
+    (!state.favOnly || favourites.has(p.id)) &&
+    (!state.agent || p.agent === state.agent) &&
+    (!state.search || `${p.title} ${p.city} ${p.area} ${p.type}`.toLowerCase().includes(state.search))
+  );
+  const sorters = {
+    newest:    (a, b) => new Date(b.date) - new Date(a.date),
+    priceLow:  (a, b) => a.price - b.price,
+    priceHigh: (a, b) => b.price - a.price,
+    area:      (a, b) => b.sqft - a.sqft
+  };
+  return list.sort(sorters[state.sort]);
+}
+
+function render() {
+  const list = getFiltered();
+  $("resultCount").textContent = list.length;
+  if (!list.length) {
+    $("grid").innerHTML = `<div class="empty"><h3>No properties match your filters</h3><p>Try widening your price range or clearing some filters.</p></div>`;
+    return;
+  }
+  $("grid").innerHTML = list.map(p => {
+    const a = getAgent(p.agent);
+    return `
+    <article class="card" data-id="${p.id}">
+      <div class="card-img">
+        <img src="${p.images[0]}" alt="${p.title}" loading="lazy">
+        <span class="badge ${p.status}">${p.status === "sale" ? "For Sale" : "For Rent"}</span>
+        <button class="fav ${favourites.has(p.id) ? "active" : ""}" data-fav="${p.id}" aria-label="Save">${favourites.has(p.id) ? "♥" : "♡"}</button>
+        <span class="photo-count">📷 ${p.images.length}</span>
+      </div>
+      <div class="card-body">
+        <div class="price">${formatPrice(p.price, p.status)}</div>
+        <div class="card-title">${p.title}</div>
+        <div class="location">📍 ${p.area}, ${p.city}</div>
+        <div class="specs">
+          ${p.beds ? `<span><b>${p.beds}</b> Beds</span>` : ""}
+          ${p.baths ? `<span><b>${p.baths}</b> Baths</span>` : ""}
+          <span><b>${p.sqft.toLocaleString("en-IN")}</b> sq ft</span>
+          <span>${p.type}</span>
+        </div>
+        <div class="card-agent"><img src="${a.photo}" alt="${a.name}"> ${a.name}</div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+$("grid").addEventListener("click", e => {
+  const favBtn = e.target.closest("[data-fav]");
+  if (favBtn) {
+    e.stopPropagation();
+    const id = +favBtn.dataset.fav;
+    favourites.has(id) ? favourites.delete(id) : favourites.add(id);
+    saveFavs(); render(); return;
+  }
+  const card = e.target.closest(".card");
+  if (card) openModal(+card.dataset.id);
+});
+
+/* ================= AGENTS SECTION ================= */
+$("agentGrid").innerHTML = agents.map(a => `
+  <div class="agent-card">
+    <img src="${a.photo}" alt="${a.name}">
+    <h4>${a.name}</h4>
+    <div class="role">${a.role}</div>
+    <div class="rating">${"★".repeat(Math.round(a.rating))} ${a.rating}</div>
+    <div class="agent-stats">
+      <div><b>${properties.filter(p => p.agent === a.id).length}</b>Active</div>
+      <div><b>${a.sold}</b>Closed</div>
+    </div>
+    <button class="btn btn-outline" onclick="showAgentListings(${a.id})">View Listings</button>
+  </div>`).join("");
+
+function showAgentListings(id) {
+  $("resetBtn").click();
+  state.agent = id;
+  render();
+  $("listings").scrollIntoView({ behavior: "smooth" });
+}
+
+/* ================= MODAL + GALLERY ================= */
+let current = null, imgIndex = 0;
+
+function openModal(id) {
+  current = properties.find(p => p.id === id);
+  imgIndex = 0;
+  const a = getAgent(current.agent);
+  $("thumbs").innerHTML = current.images.map((src, i) => `<img src="${src}" data-i="${i}" alt="Photo ${i + 1}">`).join("");
+  $("modalContent").innerHTML = `
+    <div>
+      <span class="badge ${current.status}" style="position:static;display:inline-block;margin-bottom:10px">${current.status === "sale" ? "For Sale" : "For Rent"}</span>
+      <h2>${current.title}</h2>
+      <div class="location">📍 ${current.area}, ${current.city}</div>
+      <div class="price" style="margin-top:10px;font-size:1.7rem">${formatPrice(current.price, current.status)}</div>
+      <div class="detail-specs">
+        <div><b>${current.beds || "–"}</b>Bedrooms</div>
+        <div><b>${current.baths || "–"}</b>Bathrooms</div>
+        <div><b>${current.sqft.toLocaleString("en-IN")}</b>Sq ft</div>
+        <div><b>${current.type}</b>Type</div>
+      </div>
+      <h4>Description</h4>
+      <p style="color:var(--muted)">${current.desc}</p>
+      <h4>Features & Amenities</h4>
+      <ul class="features">${current.features.map(f => `<li>${f}</li>`).join("")}</ul>
+    </div>
+    <aside class="agent-panel">
+      <div class="head">
+        <img src="${a.photo}" alt="${a.name}">
+        <div><strong>${a.name}</strong><div style="font-size:.85rem;color:var(--muted)">${a.role}</div>
+        <div class="rating" style="margin:0">★ ${a.rating}</div></div>
+      </div>
+      <div class="contact">📞 <a href="tel:${a.phone.replace(/\s/g, "")}">${a.phone}</a><br>✉️ <a href="mailto:${a.email}">${a.email}</a></div>
+      <form id="enquiryForm">
+        <input required placeholder="Your name">
+        <input required type="email" placeholder="Email">
+        <input type="tel" placeholder="Phone">
+        <textarea>Hi ${a.name.split(" ")[0]}, I'm interested in "${current.title}". Please get in touch.</textarea>
+        <button class="btn" type="submit">Contact Agent</button>
+        <div class="success" id="successMsg">✓ Message sent! ${a.name.split(" ")[0]} will contact you shortly.</div>
+      </form>
+    </aside>`;
+  $("enquiryForm").onsubmit = e => {
+    e.preventDefault();
+    // TODO: send to your backend here
+    $("successMsg").style.display = "block";
+    e.target.reset();
+  };
+  updateGallery();
+  $("modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function updateGallery() {
+  const imgs = current.images;
+  $("galImg").src = imgs[imgIndex];
+  $("lbImg").src = imgs[imgIndex];
+  $("galCounter").textContent = `${imgIndex + 1} / ${imgs.length}`;
+  $("thumbs").querySelectorAll("img").forEach((t, i) => t.classList.toggle("active", i === imgIndex));
+  $("thumbs").querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+const step = d => { imgIndex = (imgIndex + d + current.images.length) % current.images.length; updateGallery(); };
+
+$("galPrev").onclick = () => step(-1);
+$("galNext").onclick = () => step(1);
+$("lbPrev").onclick  = () => step(-1);
+$("lbNext").onclick  = () => step(1);
+$("thumbs").onclick  = e => { if (e.target.dataset.i) { imgIndex = +e.target.dataset.i; updateGallery(); } };
+$("galImg").onclick  = () => $("lightbox").classList.add("open");
+$("lbClose").onclick = () => $("lightbox").classList.remove("open");
+
+function closeModal() { $("modal").classList.remove("open"); document.body.style.overflow = ""; }
+$("modalClose").onclick = closeModal;
+$("modal").onclick = e => { if (e.target === $("modal")) closeModal(); };
+
+document.addEventListener("keydown", e => {
+  if (!$("modal").classList.contains("open")) return;
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "Escape") $("lightbox").classList.contains("open") ? $("lightbox").classList.remove("open") : closeModal();
+});
+
+// Swipe support on touch devices
+let touchX = null;
+[$("galImg"), $("lbImg")].forEach(el => {
+  el.addEventListener("touchstart", e => touchX = e.touches[0].clientX, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    touchX = null;
+  });
+});
+
+render();
+</script>
+</body>
+</html>
